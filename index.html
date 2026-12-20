@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d10000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vamos">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Vamos – Spanisch</title>
 <meta name="claude:search" content="Eine Lern-App für Spanisch mit Jahresplan nach dem Europäischen Referenzrahmen (A1 bis Schwelle B1): Einstufungstest, kurze Lektionen mit Alltagssätzen, Grammatik, Konjugationstrainer, Gesprächsszenen, Serien-Quiz, Hör- und Sprechtraining, Wochentests und ein kleiner Stier als Haustier. Rot-körniger Liquid-Gradient-Look mit schlichter weißer Groteskschrift. Ähnlich wie Duolingo oder Babbel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -217,6 +224,7 @@ h2.sec{font-size:26px;margin:30px 0 8px}
 .sfoot.ok{background:color-mix(in srgb,var(--ok) 12%,var(--bg))}.sfoot.bad{background:color-mix(in srgb,var(--red) 9%,var(--bg))}
 .fb{flex:1 1 260px;font-size:15px}.fb b{font-size:19px}.fb>b:first-child{display:block;font-family:"Inter Tight",sans-serif}
 .sfoot.ok .fb>b:first-child{color:var(--ok)}.sfoot.bad .fb>b:first-child{color:var(--red)}
+.inst .btn{margin-top:10px}.inst .rowh .linkb{min-height:0;padding:0}.ist{margin:10px 0 0 18px;font-size:15px;line-height:1.5}.ist li{margin-bottom:6px}
 .linkb{background:none;border:0;color:var(--red);text-decoration:underline;padding:6px 0;font-size:14px;min-height:36px}
 .intro{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:22px;align-items:center}
 .word{border-radius:28px;aspect-ratio:1;display:grid;place-items:center;padding:16px;text-align:center}
@@ -279,7 +287,7 @@ h2.sec{font-size:26px;margin:30px 0 8px}
 .pages{display:grid;gap:12px}.pages img{width:100%;border-radius:10px}
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:99px;z-index:30;font-size:15px;max-width:90vw;text-align:center}
 .confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;background-image:var(--grain);background-size:180px;opacity:.04;z-index:70}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background-image:var(--grain);background-size:180px;opacity:.05;mix-blend-mode:multiply;z-index:70}
 </style>
 <div id="modal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true"><button class="mx" id="mx" aria-label="Schließen">×</button><div id="mb"></div></div></div>
 <div class="toast" id="toast" hidden></div>
@@ -1359,7 +1367,7 @@ async function makeSheet(days){const st=$("#pst"),t=todayNum();const inScope=k=>
 /* ================= Ansichten ================= */
 let TAB="heute",SUB={lex:"w",woerter:"alle",q:"",scene:SCENES[0],open:null};
 const view=$("#view");
-function render(){if(!S.onb)return renderOnb();document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.t===TAB));$("#tabs").hidden=false;({heute:rHeute,pfad:rPfad,talk:rTalk,lex:rLex,profil:rProfil})[TAB]()}
+function render(){if(!S.onb)return renderOnb();document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.t===TAB));$("#tabs").hidden=false;({heute:rHeute,pfad:rPfad,talk:rTalk,lex:rLex,profil:rProfil})[TAB]();bindInst()}
 $("#tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;TAB=b.dataset.t;sfx("pop");render();window.scrollTo(0,0)};
 function lockMsg(){if(wkDue()!==null){toast("Erst der Wochentest – dann geht es mit neuen Lektionen weiter.");return true}return false}
 function startNext(){if(lockMsg())return;const nx=next();if(!nx)return toast("Alle Lektionen geschafft – jetzt heißt es wiederholen!");openUnitLesson(nx.u,nx.li)}
@@ -1376,6 +1384,7 @@ function rHeute(){const p=plan(),nx=next(),d=due().length,str=streakNow(),wd=wkD
  :`<section class="hero liq"><p class="lab">${nx?`${TYPEN[nx.u.type]} · Lektion ${nx.li+1} von ${nx.u.ls.length} · ${PHASES[nx.u.phase].lv}`:"Kurs abgeschlossen"}</p><h2>${nx?esc(nx.u.title):"¡Lo has conseguido!"}</h2><p class="pv">${nx?esc(preview(nx.u,nx.li)):"Halte dein Wissen mit Wiederholungen frisch."}</p>${nx?`<button class="btn white" id="go">${nx.u.type==="check"?"Prüfung starten":nx.u.type==="talk"?"Gespräch starten":"Empezar"}</button>`:""}</section>`;
  view.innerHTML=`<header class="hello"><p class="date">${esc(date)}</p><h1>${gr}${S.name?", "+esc(S.name):""}!</h1><p class="sub">${S.name?"Lass uns Spanisch üben.":"Hola – lass uns Spanisch üben."} <span class="chip">${str} ${str===1?"Tag":"Tage"} Serie</span><span class="chip">Stufe ${level()}</span><span class="chip">${S.day.xp} XP heute</span></p></header>
  ${main}
+ ${instCard()}
  <div class="tiles2"><button class="tile ${d?"due":""}" id="rv"><b>${d}</b><span>${d===1?"Wiederholung":"Wiederholungen"} fällig</span></button><button class="tile" id="bl"><b>60 s</b><span>Blitzrunde${S.blitz?" · Rekord "+S.blitz:""}</span></button></div>
  ${petCard()}
  <section class="card week"><div class="rowh"><h3>Diese Woche</h3><span class="small">${fmtDay(wkStart)} – ${fmtDay(wkStart+6)}</span></div>
@@ -1457,6 +1466,7 @@ function rProfil(){const s=S.set,L=t=>Object.keys(S.srs).filter(k=>ITEMS[k]&&ITE
  <label class="row"><span>Kursdauer<small>Bestimmt dein Tages- und Wochenpensum.</small></span><select class="inp" id="mo">${[6,9,12,15].map(m=>`<option value="${m}" ${s.months===m?"selected":""}>${m} Monate</option>`).join("")}</select></label>
  <label class="row"><span>Startdatum<small>Ab hier laufen Jahresplan und Wochentests.</small></span><input class="inp" type="date" id="sd" value="${esc(S.start)}"></label>
  <label class="row"><span>Sprechtempo<small>${VOICE?"Stimme: "+esc(VOICE.name):"Keine spanische Stimme gefunden – installiere sie in den Systemeinstellungen."}</small></span><input type="range" id="rt" min=".6" max="1.2" step=".05" value="${s.rate}" style="width:120px"></label></div>
+ ${instSec()}
  <h2 class="sec">Profile auf diesem Gerät</h2><p class="small">Jedes Profil hat seinen eigenen Fortschritt – praktisch, wenn ihr euch ein Gerät teilt. Gespeichert wird nur auf diesem Gerät${IN_CLAUDE?"; in Claude zusätzlich in deinem Konto":""}.</p>
  <ul class="dl">${PROF.list.map(p=>`<li><button data-p="${p.id}"><span class="dot ${p.id===PROF.cur?"now":""}">${esc((p.name||"?")[0].toUpperCase())}</span><span><b>${esc(p.name||"Ohne Namen")}</b><small>${p.id===PROF.cur?"aktiv":"wechseln"}</small></span></button></li>`).join("")}</ul>
  <div class="acts two"><button class="btn ghost" id="np">Neues Profil</button><button class="btn ghost" id="ex">Sicherung kopieren</button></div>
@@ -1511,7 +1521,32 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("#modal").hid
  const end=()=>{if(done)return;done=true;sp.classList.add("out");setTimeout(()=>sp.remove(),700)};
  (function tick(){const p=Math.min(1,(performance.now()-t0)/dur),e=1-Math.pow(1-p,3);n.textContent=Math.round(e*100);bar.style.width=e*100+"%";if(p<1)requestAnimationFrame(tick);else(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(end,180))})();
  sp.addEventListener("click",end)})();
-render();initSync();initCaps();
+/* Installieren (PWA) */
+const PWA={bip:null,ua:navigator.userAgent||""};
+PWA.ios=/iPhone|iPad|iPod/.test(PWA.ua)||(/Macintosh/.test(PWA.ua)&&navigator.maxTouchPoints>1);
+PWA.samsung=/SamsungBrowser/i.test(PWA.ua);PWA.android=/Android/i.test(PWA.ua);
+PWA.inapp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|GSA\/|; wv\)/i.test(PWA.ua);
+PWA.mobile=PWA.ios||PWA.android;
+function isInstalled(){try{return matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||matchMedia("(display-mode: minimal-ui)").matches||navigator.standalone===true}catch(e){return false}}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();PWA.bip=e;if(!SES&&(TAB==="heute"||TAB==="profil"))render()});
+window.addEventListener("appinstalled",()=>{PWA.bip=null;toast("Vamos ist installiert – du findest das Icon auf deinem Startbildschirm.");if(!SES)render()});
+if(!IN_CLAUDE&&"serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+if(!IN_CLAUDE&&navigator.storage&&navigator.storage.persist){try{navigator.storage.persist().catch(()=>{})}catch(e){}}
+function instSteps(){
+ if(PWA.inapp)return`<p class="small">Du hast den Link in einer anderen App geöffnet (z. B. WhatsApp). Öffne ihn zuerst im richtigen Browser: oben rechts auf <b>⋮</b> bzw. <b>•••</b> tippen und <b>„Im Browser öffnen“</b> wählen.</p>`;
+ if(PWA.ios)return`<ol class="ist"><li>In <b>Safari</b> auf <b>Teilen</b> tippen (Quadrat mit Pfeil; bei neuerem iOS erst auf <b>•••</b>).</li><li><b>„Zum Home-Bildschirm“</b> wählen.</li><li>Auf <b>„Hinzufügen“</b> tippen.</li></ol>`;
+ if(PWA.samsung)return`<ol class="ist"><li>Unten rechts auf das Menü <b>☰</b> tippen.</li><li><b>„Seite hinzufügen zu“</b> wählen.</li><li><b>„Startbildschirm“</b> antippen und mit <b>„Hinzufügen“</b> bestätigen.</li></ol><p class="small">Klappt es nicht? Den Link in <b>Chrome</b> öffnen und dort auf ⋮ → <b>„App installieren“</b> tippen.</p>`;
+ if(PWA.android)return`<ol class="ist"><li>In <b>Chrome</b> oben rechts auf <b>⋮</b> tippen.</li><li><b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b> wählen.</li><li>Mit <b>„Installieren“</b> bestätigen.</li></ol>`;
+ return`<p class="small">Am Computer: in Chrome oder Edge rechts in der Adressleiste auf das Installieren-Symbol klicken. Am Handy: Link öffnen und „Zum Startbildschirm hinzufügen“ wählen.</p>`}
+function instCard(){if(IN_CLAUDE||isInstalled()||S.set.instHide||!(PWA.bip||PWA.mobile))return"";
+ return`<section class="card inst"><div class="rowh"><h3>Vamos aufs Handy</h3><button class="linkb" id="insthide">Ausblenden</button></div><p class="small">Mit eigenem Icon auf dem Startbildschirm, im Vollbild und auch offline.</p>${PWA.bip?`<button class="btn" id="instgo">App installieren</button>`:instSteps()}</section>`}
+function instSec(){if(IN_CLAUDE)return"";
+ return`<h2 class="sec">App installieren</h2>${isInstalled()?`<p class="small">✓ Vamos läuft als installierte App auf diesem Gerät.</p>`:PWA.bip?`<p class="small">Mit eigenem Icon auf dem Startbildschirm, im Vollbild und auch offline.</p><button class="btn" id="instgo">App installieren</button>`:instSteps()}<button class="linkb" id="instlink">Link zur App teilen</button>`}
+function bindInst(){const g=$("#instgo");if(g)g.onclick=async()=>{if(!PWA.bip)return;PWA.bip.prompt();try{const r=await PWA.bip.userChoice;if(r&&r.outcome==="accepted")PWA.bip=null}catch(e){}render()};
+ const h=$("#insthide");if(h)h.onclick=()=>{S.set.instHide=true;save();render()};
+ const l=$("#instlink");if(l)l.onclick=async()=>{const url=location.origin+location.pathname;try{if(navigator.share){await navigator.share({title:"Vamos – Spanisch lernen",text:"Lern mit mir Spanisch:",url});return}await navigator.clipboard.writeText(url);toast("Link kopiert")}catch(e){if(e&&e.name==="AbortError")return;toast(url)}}}
+function shortcutGo(){try{const go=new URLSearchParams(location.search).get("go");if(!go||!S.onb)return;history.replaceState(null,"",location.pathname);setTimeout(()=>{if(go==="review"){const b=$("#rv");b&&b.click()}else if(go==="next"){const b=$("#go")||$("#wk");b&&b.click()}else if(go==="talk"){TAB="talk";render()}},1900)}catch(e){}}
+render();initSync();initCaps();shortcutGo();
 }
 
 </script>

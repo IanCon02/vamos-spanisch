@@ -6,6 +6,10 @@ Eine Lern-App für Spanisch als einzelne HTML-Datei: Einstufungstest, Lernpfad i
 
 `index.html` im Browser öffnen – oder GitHub Pages aktivieren (Settings → Pages → Branch `main`, Ordner `/`).
 
+## Aufs Handy
+
+Die App ist eine installierbare Web-App (PWA) mit Icon, Vollbild und Offline-Modus. In der App unter **Profil → App installieren** steht die passende Anleitung fürs jeweilige Handy (iPhone/Safari, Android/Chrome, Samsung Internet).
+
 ## Daten
 
 Der Fortschritt wird pro Profil im Browser des jeweiligen Geräts gespeichert (localStorage). Mehrere Profile auf einem Gerät sind möglich. Eine Sicherung lässt sich unter Profil als Code kopieren und wieder einfügen.
