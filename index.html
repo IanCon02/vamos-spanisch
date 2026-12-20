@@ -1367,7 +1367,7 @@ async function makeSheet(days){const st=$("#pst"),t=todayNum();const inScope=k=>
 /* ================= Ansichten ================= */
 let TAB="heute",SUB={lex:"w",woerter:"alle",q:"",scene:SCENES[0],open:null};
 const view=$("#view");
-function render(){if(!S.onb)return renderOnb();document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.t===TAB));$("#tabs").hidden=false;({heute:rHeute,pfad:rPfad,talk:rTalk,lex:rLex,profil:rProfil})[TAB]();bindInst()}
+function render(){if(!S.onb)return renderOnb();document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.t===TAB));$("#tabs").hidden=false;({heute:rHeute,pfad:rPfad,talk:rTalk,lex:rLex,profil:rProfil})[TAB]();bindInst();bindBk()}
 $("#tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;TAB=b.dataset.t;sfx("pop");render();window.scrollTo(0,0)};
 function lockMsg(){if(wkDue()!==null){toast("Erst der Wochentest – dann geht es mit neuen Lektionen weiter.");return true}return false}
 function startNext(){if(lockMsg())return;const nx=next();if(!nx)return toast("Alle Lektionen geschafft – jetzt heißt es wiederholen!");openUnitLesson(nx.u,nx.li)}
@@ -1384,6 +1384,7 @@ function rHeute(){const p=plan(),nx=next(),d=due().length,str=streakNow(),wd=wkD
  :`<section class="hero liq"><p class="lab">${nx?`${TYPEN[nx.u.type]} · Lektion ${nx.li+1} von ${nx.u.ls.length} · ${PHASES[nx.u.phase].lv}`:"Kurs abgeschlossen"}</p><h2>${nx?esc(nx.u.title):"¡Lo has conseguido!"}</h2><p class="pv">${nx?esc(preview(nx.u,nx.li)):"Halte dein Wissen mit Wiederholungen frisch."}</p>${nx?`<button class="btn white" id="go">${nx.u.type==="check"?"Prüfung starten":nx.u.type==="talk"?"Gespräch starten":"Empezar"}</button>`:""}</section>`;
  view.innerHTML=`<header class="hello"><p class="date">${esc(date)}</p><h1>${gr}${S.name?", "+esc(S.name):""}!</h1><p class="sub">${S.name?"Lass uns Spanisch üben.":"Hola – lass uns Spanisch üben."} <span class="chip">${str} ${str===1?"Tag":"Tage"} Serie</span><span class="chip">Stufe ${level()}</span><span class="chip">${S.day.xp} XP heute</span></p></header>
  ${main}
+ ${bkCard()}
  ${instCard()}
  <div class="tiles2"><button class="tile ${d?"due":""}" id="rv"><b>${d}</b><span>${d===1?"Wiederholung":"Wiederholungen"} fällig</span></button><button class="tile" id="bl"><b>60 s</b><span>Blitzrunde${S.blitz?" · Rekord "+S.blitz:""}</span></button></div>
  ${petCard()}
@@ -1469,8 +1470,8 @@ function rProfil(){const s=S.set,L=t=>Object.keys(S.srs).filter(k=>ITEMS[k]&&ITE
  ${instSec()}
  <h2 class="sec">Profile auf diesem Gerät</h2><p class="small">Jedes Profil hat seinen eigenen Fortschritt – praktisch, wenn ihr euch ein Gerät teilt. Gespeichert wird nur auf diesem Gerät${IN_CLAUDE?"; in Claude zusätzlich in deinem Konto":""}.</p>
  <ul class="dl">${PROF.list.map(p=>`<li><button data-p="${p.id}"><span class="dot ${p.id===PROF.cur?"now":""}">${esc((p.name||"?")[0].toUpperCase())}</span><span><b>${esc(p.name||"Ohne Namen")}</b><small>${p.id===PROF.cur?"aktiv":"wechseln"}</small></span></button></li>`).join("")}</ul>
- <div class="acts two"><button class="btn ghost" id="np">Neues Profil</button><button class="btn ghost" id="ex">Sicherung kopieren</button></div>
- <div id="imw" style="margin-top:10px"><button class="linkb" id="im">Sicherung einfügen</button></div>
+ <button class="btn ghost" id="np" style="width:100%">Neues Profil</button>
+ ${bkSec()}
  ${IN_CLAUDE?`<p class="sync ${SYNC.on?"on":""}"><i></i>${esc(SYNC.msg)}</p>`:""}
  <h2 class="sec">Neu anfangen</h2><button class="btn ghost redb" id="rs">Fortschritt dieses Profils löschen</button>`;
  view.querySelectorAll(".sw").forEach(c=>c.onchange=()=>{S.set[c.dataset.k]=c.checked;save()});
@@ -1481,8 +1482,8 @@ function rProfil(){const s=S.set,L=t=>Object.keys(S.srs).filter(k=>ITEMS[k]&&ITE
  $("#rt").onchange=e=>{S.set.rate=+e.target.value;save();say("¡Hola! ¿Qué tal?")};
  view.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{if(b.dataset.p!==PROF.cur)switchProfile(b.dataset.p)});
  $("#np").onclick=()=>{newProfile();S=DEF();SYNC.doc=null;render()};
- $("#ex").onclick=async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));try{await navigator.clipboard.writeText(code);toast("Code kopiert – gut aufbewahren.")}catch(e){$("#imw").innerHTML=`<textarea class="inp" id="imt"></textarea>`;$("#imt").value=code;$("#imt").select();toast("Bitte den markierten Code selbst kopieren.")}};
- $("#im").onclick=()=>{$("#imw").innerHTML=`<textarea class="inp" id="imt" placeholder="Sicherungscode hier einfügen"></textarea><button class="btn" id="imgo" style="margin-top:8px">Fortschritt laden</button>`;$("#imgo").onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("#imt").value.trim()))));if(!o||!o.srs)throw 0;S=fix(o);save();toast("Fortschritt geladen");render()}catch(e){toast("Der Code ist ungültig.")}}};
+
+
  let arm=false;$("#rs").onclick=e=>{if(!arm){arm=true;e.target.textContent="Wirklich alles löschen? Nochmal tippen";setTimeout(()=>{arm=false;if(e.target.isConnected)e.target.textContent="Fortschritt dieses Profils löschen"},4000);return}const keep={set:S.set,name:S.name};S=DEF();S.set=keep.set;S.name=keep.name;S.onb=true;save();TAB="heute";render()}}
 
 /* Start: Anmeldung */
@@ -1521,6 +1522,32 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("#modal").hid
  const end=()=>{if(done)return;done=true;sp.classList.add("out");setTimeout(()=>sp.remove(),700)};
  (function tick(){const p=Math.min(1,(performance.now()-t0)/dur),e=1-Math.pow(1-p,3);n.textContent=Math.round(e*100);bar.style.width=e*100+"%";if(p<1)requestAnimationFrame(tick);else(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(end,180))})();
  sp.addEventListener("click",end)})();
+/* Sicherung: Stand kopieren / teilen / einfügen */
+const BK={text:"",busy:null};
+async function backupCode(){const json=JSON.stringify(S);
+ try{if(window.CompressionStream){const cs=new Blob([json]).stream().pipeThrough(new CompressionStream("gzip"));const u=new Uint8Array(await new Response(cs).arrayBuffer());let b="";for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return"VAMOS1:"+btoa(b)}}catch(e){}
+ return btoa(unescape(encodeURIComponent(json)))}
+function backupHead(){return`Vamos-Sicherung · ${S.name||"Profil"} · ${new Date().toLocaleDateString("de-DE")} · Stufe ${level()}, ${S.xp} XP\nWiederherstellen: In Vamos unter Profil auf „Sicherung einfügen“ tippen und diese ganze Nachricht einfügen.\n\n`}
+function prepBackup(){BK.text="";BK.busy=backupCode().then(c=>{BK.text=backupHead()+c;document.querySelectorAll("[data-bk]").forEach(b=>b.disabled=false)});return BK.busy}
+async function readBackup(txt){txt=String(txt||"");const m=txt.match(/VAMOS1:([A-Za-z0-9+/=\s]+)/);
+ if(m){const b=atob(m[1].replace(/\s/g,""));const u=Uint8Array.from(b,c=>c.charCodeAt(0));const ds=new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"));return JSON.parse(await new Response(ds).text())}
+ const t=(txt.replace(/\s/g," ").match(/[A-Za-z0-9+/=]{40,}/g)||[]).sort((a,b)=>b.length-a.length)[0]||txt.trim();return JSON.parse(decodeURIComponent(escape(atob(t))))}
+function markBackup(){S.bk=todayNum();S.bkSnooze=0;save()}
+function bkDays(){return S.bk==null?null:todayNum()-S.bk}
+function bkDue(){if(S.xp<30)return false;if((S.bkSnooze||0)>todayNum())return false;const d=bkDays();return d===null||d>=7}
+function bkInfo(){const d=bkDays();return d===null?"Noch keine Sicherung gemacht.":d===0?"Letzte Sicherung: heute.":d===1?"Letzte Sicherung: gestern.":`Letzte Sicherung: vor ${d} Tagen.`}
+function bkButtons(){return`<div class="acts two bkb"><button class="btn" data-bk="copy" disabled>Stand kopieren</button>${navigator.share?`<button class="btn ghost" data-bk="share" disabled>Teilen …</button>`:""}</div>`}
+function bkCard(){if(!bkDue())return"";return`<section class="card bk"><div class="rowh"><h3>Zeit für eine Sicherung</h3><button class="linkb" id="bksn">Später</button></div><p class="small">${bkInfo()} Kopiere deinen Lernstand und füge ihn z. B. in Notizen oder einen WhatsApp-Chat mit dir selbst ein. So ist nichts verloren, auch bei einem neuen Handy.</p>${bkButtons()}</section>`}
+function bkSec(){return`<h2 class="sec">Sicherung</h2><p class="small">${bkInfo()} Kopiere deinen Lernstand und füge ihn ein, wo du willst – Notizen, WhatsApp an dich selbst, Mail. Zum Wiederherstellen die ganze Nachricht wieder einfügen.</p>${bkButtons()}<div id="imw" style="margin-top:10px"><button class="linkb" id="im">Sicherung einfügen</button></div>`}
+function bindBk(){const bs=document.querySelectorAll("[data-bk]");if(bs.length)prepBackup();
+ bs.forEach(b=>b.onclick=async()=>{if(!BK.text)return;
+  if(b.dataset.bk==="share"){try{await navigator.share({title:"Vamos-Sicherung",text:BK.text});markBackup();toast("Gesichert ✓");render()}catch(e){if(!e||e.name!=="AbortError")toast("Teilen hat nicht geklappt – nimm „Stand kopieren“.")}return}
+  try{await navigator.clipboard.writeText(BK.text);markBackup();toast("Kopiert ✓ – jetzt in Notizen oder WhatsApp einfügen.");render()}
+  catch(e){let ta=document.getElementById("bkta");if(!ta){ta=document.createElement("textarea");ta.id="bkta";ta.className="inp";ta.style.marginTop="10px";ta.readOnly=true;b.parentElement.after(ta)}ta.value=BK.text;ta.focus();ta.select();try{document.execCommand("copy");markBackup();toast("Kopiert ✓ – jetzt einfügen, wo du willst.")}catch(_){toast("Bitte den markierten Text selbst kopieren.")}}});
+ const sn=$("#bksn");if(sn)sn.onclick=()=>{S.bkSnooze=todayNum()+2;save();render()};
+ const im=$("#im");if(im)im.onclick=()=>{$("#imw").innerHTML=`<textarea class="inp" id="imt" placeholder="Gesicherte Nachricht hier einfügen"></textarea><button class="btn" id="imgo" style="margin-top:8px">Fortschritt laden</button>`;
+  $("#imgo").onclick=async()=>{try{const o=await readBackup($("#imt").value);if(!o||!o.srs)throw 0;S=fix(o);if(S.bk==null)S.bk=todayNum();save();toast("Fortschritt geladen ✓");render()}catch(e){toast("Das ist keine gültige Sicherung.")}}}}
+
 /* Installieren (PWA) */
 const PWA={bip:null,ua:navigator.userAgent||""};
 PWA.ios=/iPhone|iPad|iPod/.test(PWA.ua)||(/Macintosh/.test(PWA.ua)&&navigator.maxTouchPoints>1);
